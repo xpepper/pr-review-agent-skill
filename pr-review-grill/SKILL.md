@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires gh CLI or another GitHub client, jq, and the PR branch checked out locally.
 metadata:
   author: Pietro Di Bello
-  version: "0.4.0"
+  version: "0.5.0"
 allowed-tools: Bash
 ---
 
@@ -383,25 +383,50 @@ scope. Do not churn the body for pure bug-fix tweaks.
 Post one final PR comment using a body file:
 
 ```markdown
-## PR Review Grill — Summary
+### PR Review Grill: Summary
 
-### Fixed
+<details>
+<summary><strong>{n} fixed</strong></summary>
+
 - [commit <sha>] <change> (comment by @<reviewer>)
 
-### Parked
+</details>
+
+<details>
+<summary><strong>{n} parked</strong></summary>
+
 - <deferred concern and reason> (comment by @<reviewer>)
 
-### Rejected
+</details>
+
+<details>
+<summary><strong>{n} rejected</strong></summary>
+
 - <reasoned rejection> (comment by @<reviewer>)
 
-### Awaiting Clarification
-- Asked @<reviewer>: "<question>" — thread left open
+</details>
 
-### PR Body
+<details>
+<summary><strong>{n} awaiting clarification</strong></summary>
+
+- Asked @<reviewer>: "<question>" (thread left open)
+
+</details>
+
+<details>
+<summary><strong>PR body updated</strong></summary>
+
 - Updated the body to reflect <scope change>
+
+</details>
 ```
 
-Omit empty sections. Re-fetch feedback once more before posting; any new
+Omit any section that has no entries; omit "PR body updated" when the body was
+not changed. Each section is a `<details>` block, which GitHub shows collapsed,
+so a reader sees only the counts until they expand one. Keep the blank line
+after `</summary>`: without it, GitHub shows the list as raw text.
+
+Re-fetch feedback once more before posting; any new
 unresolved item goes back to step 5 first. Verify the posted summary with
 `gh pr view <pr-number> --comments`, then update the ledger to `complete`.
 
