@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires git, gh CLI and python3; optional Node 22+ for duplication-review clone detection (jscpd). PR branch must be checked out locally.
 metadata:
   author: Pietro Di Bello
-  version: "1.0.0"
+  version: "1.1.0"
 allowed-tools: Bash
 disable-model-invocation: true
 ---
@@ -161,7 +161,12 @@ Before presenting anything:
    - **Severity**: `high`, `medium`, or `low`.
    - **Recommended action**: `fix now`, `post thread` (for product questions,
      design trade-offs, or review handoff), or `defer` (pre-existing or
-     low-value follow-up).
+     low-value follow-up). When recommending `fix now`, also name the
+     Conventional Commit type you expect to use (`feat`, `fix`, `refactor`,
+     `test`, `refactor(test)`, `docs`, and so on, with a scope when repository
+     conventions use one), for example `fix now` (`refactor(test)`). Leave the
+     commit type out for `post thread` and `defer`. The type is provisional: if
+     the finished change needs a different one, say so.
    - **Inline candidate**: mark whether the finding is high-signal enough for an
      inline PR thread and note its exact `file:line` inside a `RIGHT` diff hunk
      (or the triggering diff line if the issue lives outside the diff).
@@ -176,6 +181,7 @@ Print the complete review in chat with these sections:
    that its lens used the bundled fallback. Never install them yourself.
 2. **Classified Findings** (compact numbered table, highest severity first):
    `| # | Class (severity) | Location | Lenses | Summary | Suggested action |`
+   Show the provisional commit type in `Suggested action` on `fix now` rows.
 3. **`## Standards`** and **`## Spec`** kept strictly separate (never merged or
    reranked across the two axes), ending with a one-line summary giving total
    findings and the worst issue within each axis.

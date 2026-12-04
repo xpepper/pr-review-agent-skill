@@ -113,7 +113,7 @@ Cleanup: not offered | declined at cycle <N>
 ## Queue
 | Key | Remote refs | Class | Approved action | State | Summary |
 |-----|-------------|-------|-----------------|-------|---------|
-| review-thread:<thread-id> | comment <id>, version <fingerprint> | MUST_FIX | fix, reply, resolve | pending | ... |
+| review-thread:<thread-id> | comment <id>, version <fingerprint> | MUST_FIX | fix (`<type>` commit), reply, resolve | pending | ... |
 
 ## Current item
 - Key: <stable key or "none">
@@ -254,8 +254,9 @@ Use this scope when no handoff exists.
    - its classification;
    - its exact proposed action, such as fix; ask one question; reply only; reply
      and resolve; create a follow-up issue; or take no remote action. For a
-     fix, list the other places with the same problem (SKILL.md Step 4) as
-     `file:line` in the action, so the session that fixes it fixes them too.
+     fix, include the provisional Conventional Commit type (SKILL.md Step 5)
+     and list the other places with the same problem (SKILL.md Step 4) as
+     `file:line` in the action, so the session that fixes it has both.
 8. Group only a proposed atomic cascade, and make the grouping visible for user
    approval.
 9. Write the provisional handoff with `Status: awaiting-approval` before

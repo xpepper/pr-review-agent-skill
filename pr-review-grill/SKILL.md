@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires gh CLI or another GitHub client, jq, and the PR branch checked out locally.
 metadata:
   author: Pietro Di Bello
-  version: "0.5.0"
+  version: "0.6.0"
 allowed-tools: Bash
 ---
 
@@ -218,14 +218,24 @@ Use this structure:
 <State the assumption the comment depends on. Say whether it is verified,
 unsupported, or contradicted. Include uncertainty explicitly.>
 
-**Provisional assessment**
-<Recommend a classification and explain the strongest argument against it.
-If the comment has a ```suggestion block, say whether to apply it as written,
-adapt it, or reject it, and why.>
+**Provisional assessment:** `<CLASSIFICATION>`[, as a `<type>` commit]
+<Explain the strongest argument against the classification. If the comment has
+a ```suggestion block, say whether to apply it as written, adapt it, or reject
+it, and why.>
 
 **Decision**
 <Ask for the user's classification or the one fact needed to decide it.>
 ```
+
+On every `MUST_FIX` and `SHOULD_FIX` card, include the Conventional Commit type
+you expect to use (`feat`, `fix`, `refactor`, `test`, `refactor(test)`, `docs`,
+and so on, with a scope when repository conventions use one), for example:
+
+> **Provisional assessment:** `SHOULD_FIX`, as a `refactor(test)` commit
+
+Leave the commit type out on cards that recommend no code change (`PARK`,
+`OUT_OF_SCOPE`, `NEEDS_CLARIFICATION`). The type is provisional: if the
+finished change in step 8 needs a different one, say so.
 
 The assessment should challenge both sides:
 
@@ -264,7 +274,8 @@ Every item or confirmed cascade must record:
 - rationale grounded in evidence;
 - whether the feedback is accepted, adapted, parked, rejected, or awaiting
   clarification;
-- implementation notes or the reason no implementation is planned;
+- implementation notes (including the expected commit type for fixes) or the
+  reason no implementation is planned;
 - remote action, if any;
 - comment IDs and grouped item keys.
 
@@ -330,7 +341,8 @@ For each fix:
    directly required by the change.
 4. Run the safeguards again and fix regressions before continuing.
 5. Commit one focused change with a Conventional Commit subject and a body
-   naming the reviewer.
+   naming the reviewer. If the finished change needs a different commit type
+   than the provisional one from step 5, say so.
 6. Push the commit, unless the user is holding the item for review.
 7. Reply to the original comment, explaining what changed, any adaptation, and
    the commit.

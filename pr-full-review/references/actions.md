@@ -46,7 +46,9 @@ For each finding:
 3. Review `git diff` to confirm the change matches the approved finding without
    unrelated edits.
 4. Stage only the intended files (`git add -- <path>...`) and commit with a
-   Conventional Commit message matching the repository's conventions.
+   Conventional Commit message matching the repository's conventions. If the
+   finished change needs a different commit type than the provisional one from
+   Step 4, say so.
 
 ### 4. Final verification and hand-back
 

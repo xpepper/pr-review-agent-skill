@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires gh CLI or any other tool to interact with GitHub. PR branch must be checked out locally.
 metadata:
   author: Pietro Di Bello
-  version: "1.11.0"
+  version: "1.12.0"
 allowed-tools: Bash
 ---
 
@@ -177,9 +177,11 @@ Present a compact table, one row per unresolved comment:
 
 | # | Ref | Class | Rationale |
 |---|-----|-------|-----------|
-| 1 | @author `file:line` (review thread) or short excerpt (issue comment) | MUST_FIX / SHOULD_FIX / PARK / OUT_OF_SCOPE / NEEDS_CLARIFICATION | one line, grounded in the codebase conventions / agent guidelines found in Step 1 |
+| 1 | @author `file:line` (review thread) or short excerpt (issue comment) | MUST_FIX (`<type>`) / SHOULD_FIX (`<type>`) / PARK / OUT_OF_SCOPE / NEEDS_CLARIFICATION | one line, grounded in the codebase conventions / agent guidelines found in Step 1 |
 
 The rationale is where feedback is challenged rather than blindly accepted: show each comment as accepted, adapted, or pushed back on, with a reason tied to the project's conventions. The shared goal is the highest-quality merge — hold the feedback in high regard, but do not implement a suggestion that conflicts with the project's established conventions without saying so here.
+
+For every MUST_FIX and SHOULD_FIX row, include the Conventional Commit type you expect to use (`feat`, `fix`, `refactor`, `test`, `refactor(test)`, `docs`, and so on, with a scope when repository conventions use one), for example SHOULD_FIX (`refactor(test)`). Leave the commit type out on rows that recommend no code change (PARK, OUT_OF_SCOPE, NEEDS_CLARIFICATION). The type is provisional: if the finished change in Step 6e needs a different one, say so.
 
 For a comment with a ` ```suggestion ` block, say in the rationale whether the fix applies the suggestion as written, adapts it, or rejects it, and why (e.g. "adapts the suggestion: it calls `foo()`, which this module does not import").
 
@@ -192,7 +194,7 @@ For a row with other instances of the same problem, list them in the rationale (
 1. **Overview.** Print the full triage table as rendered markdown in chat.
 2. **Decisions.** If the harness has an interactive question tool (`AskUserQuestion` in Claude Code, `ask_user` in GitHub Copilot CLI, `request_user_input` or equivalent elsewhere), ask **one question (or form field) per row**, all rows of a batch in a single call. Put MUST_FIX rows first, and use more calls only when the tool's per-call limit requires it (Claude Code: 4 questions). Text printed before the call may never be shown (Copilot CLI can fold it into the collapsed thinking block), and these tools render plain text, so each question must stand on its own, written in plain sentences with no table, pipes, bold, or backticks:
    - **Label:** the row number and a short ref, e.g. `#3 api.rs`.
-   - **Question:** reviewer, location, a one-line gist of the comment, the proposed class and its rationale.
+   - **Question:** reviewer, location, a one-line gist of the comment, the proposed class (with the expected commit type for MUST_FIX and SHOULD_FIX, for example "SHOULD_FIX, as a refactor(test) commit"), and its rationale.
    - **Options:** the proposed class, marked as recommended the way the tool supports it (first option labelled "(Recommended)", or the field's default), then the two or three most plausible alternatives. Do not add an "Other" or "Discuss" option: the tool's own free-text answer is how the user discusses a row or picks a class not listed.
    - **Shared message:** if the tool has one (Copilot's form `message`), put a plain one-line-per-row overview there.
 3. **No question tool:** end the turn with the table and one line: "Reply *go* to approve, or name the rows to change." Then wait for the user's reply in chat.
@@ -286,7 +288,7 @@ If they fail, fix the regression before moving on — do not skip this step.
 
 **6e. Commit and push**
 
-Each comment gets its own focused commit. Reference the comment author in the message body.
+Each comment gets its own focused commit. Reference the comment author in the message body. If the finished change needs a different commit type than the provisional one from Step 5, say so.
 
 ```bash
 git add <changed files>
