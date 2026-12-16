@@ -125,9 +125,9 @@ When sibling skills are installed, honor their latest rules; use
 [references/lenses.md](references/lenses.md) as the authoritative fallback when
 any companion skill is absent. A companion skill counts as installed when it is
 in your list of available skills, or when its `SKILL.md` exists in one of the
-skill directories that lens 4b searches (`duplication-review` is manual-only,
-so it may be missing from the list). Note each missing one for the report
-header (Step 4):
+skill directories that lens 4b searches (`duplication-review` may be missing
+from the list when the user has made it manual-only, or has a version before
+2.2.0). Note each missing one for the report header (Step 4):
 
 | Skill | Install command |
 |-------|-----------------|
