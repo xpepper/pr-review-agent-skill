@@ -131,8 +131,8 @@ whose fix would touch unchanged files under an **Outside this diff** section.
 ### 4b. Duplication Review (`duplication-review` / `jscpd`)
 
 Locate `duplication-review`'s bundled clone script on disk (important because
-`duplication-review` sets `disable-model-invocation: true` and may not appear in
-auto-loaded skill lists):
+`duplication-review` may not appear in auto-loaded skill lists when the user has
+made it manual-only, or has a version before 2.2.0):
 
 ```bash
 for candidate in \
