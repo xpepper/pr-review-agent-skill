@@ -1,11 +1,11 @@
 ---
 name: pr-review-grill
-description: Use when addressing open pull-request review comments and the user wants to discuss, challenge, and decide each comment one at a time, applying the decisions in one batch at the end or as each one is made. Trigger for requests to grill review feedback, walk through comments individually, debate whether comments are valid, or work through PR feedback collaboratively. Do not use this skill for fast batch triage; use pr-review-loop instead.
+description: Use when addressing open pull-request review comments and the user wants to discuss, challenge, and decide each comment one at a time, applying the decisions as each one is made or in one batch at the end. Trigger for requests to grill review feedback, walk through comments individually, debate whether comments are valid, or work through PR feedback collaboratively. Do not use this skill for fast batch triage; use pr-review-loop instead.
 license: MIT
 compatibility: Requires gh CLI or another GitHub client, jq, and the PR branch checked out locally.
 metadata:
   author: Pietro Di Bello
-  version: "0.6.0"
+  version: "0.7.0"
 allowed-tools: Bash
 ---
 
@@ -32,11 +32,11 @@ scope are first-class evidence and must update the assessment.
   acknowledgments.
 - Discuss exactly one comment or confirmed cascade at a time.
 - Persist the decision immediately after each discussion.
-- Act only on recorded decisions. In `batch` mode (the default), edit code,
-  create plans, reply, resolve, commit, and push only after every feedback item
-  has a recorded decision and the user gives final approval. In
-  `apply-as-decided` mode, process each item right after its decision is
-  recorded. See [Processing mode](#processing-mode).
+- Act only on recorded decisions. In `apply-as-decided` mode (the default),
+  process each item right after its decision is recorded. In `batch` mode,
+  edit code, create plans, reply, resolve, commit, and push only after every
+  feedback item has a recorded decision and the user gives final approval. See
+  [Processing mode](#processing-mode).
 - Never turn an unresolved premise into a silent assumption. State the premise,
   show the evidence, and invite correction.
 - Never use `git reset --hard`, `git checkout --`, or other destructive commands.
@@ -179,10 +179,10 @@ change it.
 Before the first evidence card, ask the user once which mode to use and record
 it as `mode` in the ledger:
 
-- `batch` (default): discuss and decide every item, get final approval
-  (step 7), then process everything (step 8).
-- `apply-as-decided`: after each decision is recorded, process that item
-  immediately (step 8 for that item only), then present the next card.
+- `apply-as-decided` (default): after each decision is recorded, process that
+  item immediately (step 8 for that item only), then present the next card.
+- `batch`: discuss and decide every item, get final approval (step 7), then
+  process everything (step 8).
 
 The user may switch mode at any point, for example "apply the decisions so far
 right away". Record the switch, process every decided but unprocessed item, and
@@ -236,6 +236,25 @@ and so on, with a scope when repository conventions use one), for example:
 Leave the commit type out on cards that recommend no code change (`PARK`,
 `OUT_OF_SCOPE`, `NEEDS_CLARIFICATION`). The type is provisional: if the
 finished change in step 8 needs a different one, say so.
+
+In `apply-as-decided` mode, settle the remote action in the same `**Decision**`
+block so parking or rejecting a comment finishes in one turn:
+
+- On a `PARK` or `OUT_OF_SCOPE` card, state the default (`leave-open`, and no
+  follow-up issue for `PARK`) and ask the user to confirm or change it
+  (`reply-and-resolve`, `reply-and-leave-open`, `leave-open`, or `none`; plus
+  whether to create a follow-up issue for `PARK`) alongside the classification.
+- On a `MUST_FIX` or `SHOULD_FIX` card, add one line stating that if the user
+  overrides to `PARK` or `OUT_OF_SCOPE`, the defaults are `leave-open` and no
+  follow-up issue for `PARK`, and inviting them to pick a different action
+  (`reply-and-resolve`, `reply-and-leave-open`, `none`, or a follow-up issue)
+  in the same reply.
+- On issue comments, offer only reply or no-reply options because issue
+  comments have no resolve operation.
+
+Confirming the card accepts the stated defaults; overriding to `PARK` or
+`OUT_OF_SCOPE` without naming a remote action applies them. This counts as the
+single focused decision question for the turn.
 
 The assessment should challenge both sides:
 
@@ -438,9 +457,13 @@ not changed. Each section is a `<details>` block, which GitHub shows collapsed,
 so a reader sees only the counts until they expand one. Keep the blank line
 after `</summary>`: without it, GitHub shows the list as raw text.
 
-Re-fetch feedback once more before posting; any new
-unresolved item goes back to step 5 first. Verify the posted summary with
-`gh pr view <pr-number> --comments`, then update the ledger to `complete`.
+Re-fetch feedback once more before posting; any new unresolved item goes back
+to step 5 first. Verify the posted summary with
+`gh pr view <pr-number> --comments`. Set `phase` to `"complete"` only when you have completed and verified the
+confirmed remote action for every item (including any `PARK` or `OUT_OF_SCOPE`
+thread that the user chose to resolve), every review thread is resolved, and
+every `NEEDS_CLARIFICATION` item has been answered. Otherwise leave `phase` at
+`"summary"`.
 
 ## Resume behavior
 
@@ -471,5 +494,8 @@ replies or summaries.
 - Continue debating after the user has given a clear, recorded decision.
 - Bundle unrelated feedback into one commit.
 - Resolve a thread without verifying the reply and intended resolution.
-- Leave the ledger claiming completion when parked or clarification threads are
-  still intentionally open.
+- Set the ledger to `phase: "complete"` while any `PARK`, `OUT_OF_SCOPE`, or
+  `NEEDS_CLARIFICATION` thread remains intentionally open (leave it at
+  `phase: "summary"`). A `PARK` or `OUT_OF_SCOPE` thread that the user chose to
+  resolve does not block `phase: "complete"` once its confirmed remote action
+  (including resolution) is verified.
