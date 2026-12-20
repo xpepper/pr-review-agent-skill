@@ -9,7 +9,7 @@ Example:
 {
   "version": 1,
   "phase": "discussion",
-  "mode": "batch",
+  "mode": "apply-as-decided",
   "pr": {
     "owner": "org",
     "repo": "repository",
@@ -45,8 +45,8 @@ Example:
 
 `mode`:
 
+- `apply-as-decided` (default)
 - `batch`
-- `apply-as-decided`
 
 `phase`:
 
