@@ -35,8 +35,9 @@ has uncommitted edits, or CI on `HEAD` is failing or pending.
 
 `green` alone does not show that the tests ran: a job can be skipped while a bot
 reports success. When you skip on the strength of CI, count a preflight check as
-covered only if a check listed in `passed` ran it, going by the job definitions
-in `.github/workflows/`. Run every other preflight check, including any you
+covered only if a check listed in `passed` ran it, going by that CI system's
+configuration in the repository (`.github/workflows/`, `.circleci/`, a
+`Jenkinsfile`, and so on). Run every other preflight check, including any you
 cannot tie to a passed check.
 
 Tell the user in one line what you skipped and what covers the commit. After
