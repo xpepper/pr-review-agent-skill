@@ -81,7 +81,14 @@ worktree-changing git commands, and never run two fixes concurrently.
 
 ## Verify the hand-back
 
-Snapshot HEAD before delegation or editing. Afterwards:
+Snapshot HEAD before delegation or editing. For a refactoring with `tangleguard`
+installed, also save what uncommitted work already introduces:
+
+```bash
+tangleguard validate --ci --since HEAD
+```
+
+Afterwards:
 
 1. Confirm the new commit's parent is the expected HEAD; report rebases,
    amendments, or parallel author commits.
@@ -94,10 +101,23 @@ Snapshot HEAD before delegation or editing. Afterwards:
 5. Run formatting and targeted tests/checks, then re-run `git status --short`.
    Commit intended formatter changes to the fix before recording it, and
    classify any other new path; never record a SHA while its output is dirty.
-6. Run the repository's documented completion gate after a delegated hand-back
+6. For a refactoring with `tangleguard` installed, compare against that HEAD:
+
+   ```bash
+   tangleguard changes --base '<pre-fix-sha>'
+   tangleguard validate --ci --since '<pre-fix-sha>'
+   ```
+
+   An issue absent from the saved output belongs to the fix. Treat it as a
+   failed check and resolve it before recording the fix, asking the user when
+   the trade-off is theirs. Report the verdict with the test results. Read
+   [the tangleguard guide](tangleguard.md) for the exit codes, and for why a
+   rename can report an old cycle as new. When `tangleguard` is not installed,
+   skip this step.
+7. Run the repository's documented completion gate after a delegated hand-back
    and report test/check counts when available. For direct edits, follow the
    same repository gate policy. The review also runs the full gate at close.
-7. Record SHA plus commit subject in Done and remove or move the source item.
+8. Record SHA plus commit subject in Done and remove or move the source item.
 
 If a later fix changes an already reviewed file, mark the affected step for a
 short re-review and identify those hunks as review-generated.

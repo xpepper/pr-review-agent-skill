@@ -1,6 +1,7 @@
 # Checking dependency structure with tangleguard
 
-Read this when `tangleguard` is installed and you are closing a review.
+Read this when `tangleguard` is installed and you are closing a review or
+applying a refactoring fix.
 
 ## Commands
 
@@ -27,6 +28,10 @@ architectural rule violations that are new since the ref:
 
 `changes` supplies the before and after counts. Its exit code never signals
 findings, and it can print `No structural changes` above a `worse` verdict.
+
+Renaming or moving a module that was already in a cycle reports that cycle as
+new, and `changes` counts it as one fixed and one new. Compare the modules in
+the cycle with their old names before attributing it to the change.
 
 Both commands read the working tree, untracked files included, so an issue made
 up only of unrelated dirty files does not belong to the change.

@@ -33,8 +33,8 @@ goes.
 9. Closes with a summary and hands the TODO over: address items one by one
    (as focused, verified commits), share it with the team, or turn items into
    tickets. Fixing is opt-in.
-10. When `tangleguard` is installed, checks the whole change at close for new
-    dependency cycles and architectural rule violations
+10. When `tangleguard` is installed, checks each refactoring fix, and the whole
+    change at close, for new dependency cycles and architectural rule violations
     ([details](references/tangleguard.md)).
 
 ## When to use it
