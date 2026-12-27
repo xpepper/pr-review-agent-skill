@@ -267,6 +267,13 @@ final.
 - Inspect relevant code outside the diff when the conclusion depends on it:
   callers, registrations, public consumers, production manifests, docs, and
   dependency features.
+- When the diff compensates for upstream or external data (deduplication,
+  fallback values, silent skipping), find what requires it. A spec or domain
+  rule that calls for this resilience justifies it. Otherwise read the upstream
+  contract or publisher source, and raise a point when failing fast would be
+  simpler and safer: guarding against a case the publisher already rules out
+  adds code and hides the bug if that guarantee breaks. If you cannot reach the
+  source, raise the guarantee as a domain question.
 - Prove runtime or library-behavior claims with the smallest safe command,
   source lookup, or focused test.
 - Flag conflicting author decisions and resolve the premise before proceeding.
