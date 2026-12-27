@@ -15,7 +15,7 @@ it would only repeat a verification of the current `HEAD`:
 
 ```bash
 git rev-parse HEAD
-git status --porcelain --untracked-files=no
+git status --porcelain
 gh pr view '<pr-number-or-url>' --json headRefOid,statusCheckRollup --jq '
   [.statusCheckRollup[] | {workflow: .workflowName, check: (.name // .context), result: (.conclusion // .state)}] as $checks
   | {head: .headRefOid,
@@ -23,15 +23,16 @@ gh pr view '<pr-number-or-url>' --json headRefOid,statusCheckRollup --jq '
      passed: [$checks[] | select(.result == "SUCCESS") | {workflow, check}]}'
 ```
 
-Skip the preflight when the status output is empty, meaning no tracked file has
-uncommitted edits (the untracked review TODO does not count), and either:
+Skip the preflight only when no tracked file has uncommitted edits, no untracked
+file is part of the reviewed change (the review TODO is not), and either:
 
 - `head` is the local `HEAD` and `green` is `true`; or
 - local `HEAD` is a fix from this review recorded in Done, and CI has not
   reported on it (there is no PR, or `head` is another commit).
 
 Otherwise run it: for example, when nothing has verified `HEAD`, a tracked file
-has uncommitted edits, or CI on `HEAD` is failing or pending.
+has uncommitted edits, an untracked file belongs to the change, or CI on `HEAD`
+is failing or pending.
 
 `green` alone does not show that the tests ran: a job can be skipped while a bot
 reports success. When you skip on the strength of CI, count a preflight check as
