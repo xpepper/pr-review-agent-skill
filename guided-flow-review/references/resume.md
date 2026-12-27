@@ -14,4 +14,7 @@ Read this when a review TODO for the same target already exists.
 5. Preserve completed decisions and commit subjects. A subject keeps a Done
    item understandable when its SHA changed.
 6. Append newly changed files to Review progress.
-7. Resume at the first unchecked step.
+7. A non-empty Done section means the review has already changed files, whether
+   committed or `uncommitted`. The completion gate in section 6, Close the
+   review, is still required, even if this session changes nothing.
+8. Resume at the first unchecked step.

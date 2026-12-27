@@ -8,9 +8,30 @@ as a standing fix-as-we-go mode for subsequent items or steps.
 
 From the repository instructions, collect the formatting, linting, build, test,
 and completion commands; commit subject and trailer rules; and files that are
-generated or must not be edited. If the repository requires a preflight before
-code changes, run it now, then re-check `git status --short` and attribute any
-newly generated files.
+generated or must not be edited.
+
+If the repository requires a preflight before code changes, check first whether
+it would only repeat a verification of the current `HEAD`:
+
+```bash
+git rev-parse HEAD
+git status --porcelain --untracked-files=no
+gh pr view '<pr-number-or-url>' --json headRefOid,statusCheckRollup --jq '{head: .headRefOid, green: ([.statusCheckRollup[] | .conclusion // .state] as $r | ($r | any(. == "SUCCESS")) and ($r | all(. == "SUCCESS" or . == "NEUTRAL" or . == "SKIPPED")))}'
+```
+
+Skip the preflight when the status output is empty, meaning no tracked file has
+uncommitted edits (the untracked review TODO does not count), and either:
+
+- `head` is the local `HEAD` and `green` is `true`; or
+- local `HEAD` is a fix from this review recorded in Done, and CI has not
+  reported on it (there is no PR, or `head` is another commit).
+
+Otherwise run it: for example, when nothing has verified `HEAD`, a tracked file
+has uncommitted edits, or CI on `HEAD` is failing or pending. When you skip on
+the strength of CI, still run any preflight check that `.github/workflows/` does
+not appear to run. Tell the user in one line what you skipped and what covers
+the commit. After running a preflight, re-check `git status --short` and
+attribute any newly generated files.
 
 Snapshot the working tree:
 
