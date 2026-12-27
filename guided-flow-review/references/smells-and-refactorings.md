@@ -28,6 +28,18 @@ These smells cost the most over time, so they outrank local tidiness.
   - *Signal*: A function reaches into another object's fields or getters more
     than its own data.
   - *Refactoring*: Move Function onto the object that holds the data.
+- **Raw collection plumbing (First-Class Collection)**:
+  - *Signal*: Several functions reach into the same raw map or nested
+    container, such as a `HashMap<Id, Vec<Row>>`, and repeat its lookup,
+    filter, or group boilerplate.
+  - *Refactoring*: Wrap it in a private collection type that answers
+    domain-named queries.
+- **Mixed abstraction levels (SLAP)**:
+  - *Signal*: An orchestrating function interleaves high-level named calls with
+    inline filtering, mapping, or lookup mechanics.
+  - *Refactoring*: Extract Function, such as a named predicate, or move the
+    detail into the one callee that needs it, so the orchestrator reads as a
+    sequence of named steps.
 - **Shallow module / thin pass-through**:
   - *Signal*: A function or class whose interface is as complex as its
     implementation, mostly delegating onward.
@@ -65,9 +77,9 @@ These smells cost the most over time, so they outrank local tidiness.
 Usually `nit` material; fold several into one point.
 
 - **Long function**:
-  - *Signal*: A function mixing levels of abstraction or doing more than one
-    task; length (roughly 25+ lines) is only a hint.
-  - *Refactoring*: Extract Function; separate orchestration from computation.
+  - *Signal*: A function doing more than one task; length (roughly 25+ lines)
+    is only a hint.
+  - *Refactoring*: Extract Function.
 - **Deep nesting / complex conditional**:
   - *Signal*: Nesting three or more levels deep, or compound boolean
     expressions inlined in control flow.
