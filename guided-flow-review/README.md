@@ -32,7 +32,9 @@ goes.
 8. Maintains a disposable, resumable review TODO at the repository root.
 9. Closes with a summary and hands the TODO over: address items one by one
    (as focused, verified commits), share it with the team, or turn items into
-   tickets. Fixing is opt-in.
+   tickets. Fixing is opt-in. Before a fix, it does not repeat a required
+   repository preflight that green PR CI or an earlier fix already covers for
+   the current commit.
 10. When [`tangleguard`](https://tangleguard.com/docs/apps/cli) is installed, checks each refactoring fix, and the whole
     change at close, for new dependency cycles and architectural rule violations
     ([details](references/tangleguard.md)).

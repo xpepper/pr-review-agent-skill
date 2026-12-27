@@ -51,6 +51,7 @@ Completed fixes include the subject so the record survives rewritten history:
 
 ```markdown
 - [x] (`<sha>`) **`<commit subject>`** - <what the fix proved>.
+      Passed: <checks that passed on this commit>.
 ```
 
 In working-tree mode, use:

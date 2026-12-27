@@ -8,9 +8,48 @@ as a standing fix-as-we-go mode for subsequent items or steps.
 
 From the repository instructions, collect the formatting, linting, build, test,
 and completion commands; commit subject and trailer rules; and files that are
-generated or must not be edited. If the repository requires a preflight before
-code changes, run it now, then re-check `git status --short` and attribute any
-newly generated files.
+generated or must not be edited.
+
+If the repository requires a preflight before code changes, check first whether
+it would only repeat a verification of the current `HEAD`:
+
+```bash
+git rev-parse HEAD
+git status --porcelain
+gh pr view '<pr-number-or-url>' --json headRefOid,statusCheckRollup --jq '
+  [.statusCheckRollup[] | {workflow: .workflowName, check: (.name // .context), result: (.conclusion // .state)}] as $checks
+  | {prHead: .headRefOid,
+     green: (($checks | any(.result == "SUCCESS")) and ($checks | all(.result == "SUCCESS" or .result == "NEUTRAL" or .result == "SKIPPED"))),
+     passed: [$checks[] | select(.result == "SUCCESS") | {workflow, check}]}'
+```
+
+Skip the preflight only when no tracked file has uncommitted edits, no untracked
+file is part of the reviewed change (the review TODO is not), and either:
+
+- `prHead` is the local `HEAD` and `green` is `true`; or
+- local `HEAD` is a fix from this review whose Done entry records passing
+  checks, and CI has not reported on it (there is no PR, or `prHead` is another
+  commit).
+
+Otherwise run it: for example, when nothing has verified `HEAD`, a tracked file
+has uncommitted edits, an untracked file belongs to the change, or CI on `HEAD`
+is failing or pending.
+
+`green` alone does not show that the tests ran: a job can be skipped while a bot
+reports success. When you skip on the strength of CI, count a preflight check as
+covered only if a check listed in `passed` ran it, going by that CI system's
+configuration in the repository (`.github/workflows/`, `.circleci/`, a
+`Jenkinsfile`, and so on). Run every other preflight check, including any you
+cannot tie to a passed check.
+
+A skip replaces only verification. If the repository says to run the preflight
+even on a verified commit, run it. If the preflight also prepares the checkout,
+for example by installing dependencies or generating code, run at least those
+steps, or all of it when they cannot run on their own.
+
+Tell the user in one line what you skipped and what covers the commit. After
+running a preflight, re-check `git status --short` and attribute any newly
+generated files.
 
 Snapshot the working tree:
 
@@ -117,7 +156,8 @@ Afterwards:
 7. Run the repository's documented completion gate after a delegated hand-back
    and report test/check counts when available. For direct edits, follow the
    same repository gate policy. The review also runs the full gate at close.
-8. Record SHA plus commit subject in Done and remove or move the source item.
+8. Record the SHA, the commit subject, and the checks that passed in Done, then
+   remove or move the source item.
 
 If a later fix changes an already reviewed file, mark the affected step for a
 short re-review and identify those hunks as review-generated.
