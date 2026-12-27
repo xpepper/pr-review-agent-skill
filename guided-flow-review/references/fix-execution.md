@@ -18,7 +18,7 @@ git rev-parse HEAD
 git status --porcelain
 gh pr view '<pr-number-or-url>' --json headRefOid,statusCheckRollup --jq '
   [.statusCheckRollup[] | {workflow: .workflowName, check: (.name // .context), result: (.conclusion // .state)}] as $checks
-  | {head: .headRefOid,
+  | {prHead: .headRefOid,
      green: (($checks | any(.result == "SUCCESS")) and ($checks | all(.result == "SUCCESS" or .result == "NEUTRAL" or .result == "SKIPPED"))),
      passed: [$checks[] | select(.result == "SUCCESS") | {workflow, check}]}'
 ```
@@ -26,9 +26,9 @@ gh pr view '<pr-number-or-url>' --json headRefOid,statusCheckRollup --jq '
 Skip the preflight only when no tracked file has uncommitted edits, no untracked
 file is part of the reviewed change (the review TODO is not), and either:
 
-- `head` is the local `HEAD` and `green` is `true`; or
+- `prHead` is the local `HEAD` and `green` is `true`; or
 - local `HEAD` is a fix from this review whose Done entry records passing
-  checks, and CI has not reported on it (there is no PR, or `head` is another
+  checks, and CI has not reported on it (there is no PR, or `prHead` is another
   commit).
 
 Otherwise run it: for example, when nothing has verified `HEAD`, a tracked file
