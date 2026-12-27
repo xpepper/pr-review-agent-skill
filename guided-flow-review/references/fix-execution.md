@@ -27,8 +27,9 @@ Skip the preflight only when no tracked file has uncommitted edits, no untracked
 file is part of the reviewed change (the review TODO is not), and either:
 
 - `head` is the local `HEAD` and `green` is `true`; or
-- local `HEAD` is a fix from this review recorded in Done, and CI has not
-  reported on it (there is no PR, or `head` is another commit).
+- local `HEAD` is a fix from this review whose Done entry records passing
+  checks, and CI has not reported on it (there is no PR, or `head` is another
+  commit).
 
 Otherwise run it: for example, when nothing has verified `HEAD`, a tracked file
 has uncommitted edits, an untracked file belongs to the change, or CI on `HEAD`
@@ -155,7 +156,8 @@ Afterwards:
 7. Run the repository's documented completion gate after a delegated hand-back
    and report test/check counts when available. For direct edits, follow the
    same repository gate policy. The review also runs the full gate at close.
-8. Record SHA plus commit subject in Done and remove or move the source item.
+8. Record the SHA, the commit subject, and the checks that passed in Done, then
+   remove or move the source item.
 
 If a later fix changes an already reviewed file, mark the affected step for a
 short re-review and identify those hunks as review-generated.
