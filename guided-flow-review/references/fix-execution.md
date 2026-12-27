@@ -16,7 +16,11 @@ it would only repeat a verification of the current `HEAD`:
 ```bash
 git rev-parse HEAD
 git status --porcelain --untracked-files=no
-gh pr view '<pr-number-or-url>' --json headRefOid,statusCheckRollup --jq '{head: .headRefOid, green: ([.statusCheckRollup[] | .conclusion // .state] as $r | ($r | any(. == "SUCCESS")) and ($r | all(. == "SUCCESS" or . == "NEUTRAL" or . == "SKIPPED")))}'
+gh pr view '<pr-number-or-url>' --json headRefOid,statusCheckRollup --jq '
+  [.statusCheckRollup[] | {workflow: .workflowName, check: (.name // .context), result: (.conclusion // .state)}] as $checks
+  | {head: .headRefOid,
+     green: (($checks | any(.result == "SUCCESS")) and ($checks | all(.result == "SUCCESS" or .result == "NEUTRAL" or .result == "SKIPPED"))),
+     passed: [$checks[] | select(.result == "SUCCESS") | {workflow, check}]}'
 ```
 
 Skip the preflight when the status output is empty, meaning no tracked file has
@@ -27,11 +31,17 @@ uncommitted edits (the untracked review TODO does not count), and either:
   reported on it (there is no PR, or `head` is another commit).
 
 Otherwise run it: for example, when nothing has verified `HEAD`, a tracked file
-has uncommitted edits, or CI on `HEAD` is failing or pending. When you skip on
-the strength of CI, still run any preflight check that `.github/workflows/` does
-not appear to run. Tell the user in one line what you skipped and what covers
-the commit. After running a preflight, re-check `git status --short` and
-attribute any newly generated files.
+has uncommitted edits, or CI on `HEAD` is failing or pending.
+
+`green` alone does not show that the tests ran: a job can be skipped while a bot
+reports success. When you skip on the strength of CI, count a preflight check as
+covered only if a check listed in `passed` ran it, going by the job definitions
+in `.github/workflows/`. Run every other preflight check, including any you
+cannot tie to a passed check.
+
+Tell the user in one line what you skipped and what covers the commit. After
+running a preflight, re-check `git status --short` and attribute any newly
+generated files.
 
 Snapshot the working tree:
 
