@@ -2,10 +2,10 @@
 name: guided-flow-review
 description: Use only when the user explicitly invokes guided-flow-review (for example /guided-flow-review) to walk through a PR (their own draft or someone else's), branch, commit range, or working-tree change together, file by file in runtime-flow order, examining code smells and refactoring opportunities alongside correctness, and collecting findings into a review TODO. Manual-only; do not start it from context relevance. For existing PR review comments, use pr-review-grill or pr-review-loop instead.
 license: MIT
-compatibility: Requires git and an interactive user. Uses gh when reviewing a GitHub PR; otherwise works from a local branch, explicit commit range, or working tree. Optional fixes require the repository's documented validation commands.
+compatibility: Requires git and an interactive user. Uses gh when reviewing a GitHub PR; otherwise works from a local branch, explicit commit range, or working tree. Optional fixes require the repository's documented validation commands. Uses tangleguard, when installed, to check for new dependency cycles and rule violations.
 metadata:
   author: Pietro Di Bello
-  version: "0.5.0"
+  version: "0.6.0"
 allowed-tools: Bash
 disable-model-invocation: true
 ---
@@ -326,6 +326,20 @@ by Done items or recorded review state reopens review for those files.
 
 If the review changed any file, run the full documented completion gate. A
 review that only recorded findings changed nothing, so skip it.
+
+If `tangleguard` is installed (`command -v tangleguard`), check the whole change
+for new dependency cycles and rule violations, whether or not the review edited
+a file:
+
+```bash
+tangleguard changes --base '<base-sha>'
+tangleguard validate --ci --since '<base-sha>'
+```
+
+Read [the tangleguard guide](references/tangleguard.md) for the `<base-sha>` of
+each review mode and how to read the results. Route each new issue like any
+other finding before closing, and report the verdict in the summary. When
+`tangleguard` is not installed, skip this check.
 
 Close with a short summary, since the TODO already holds the details: how many
 items landed in each section and which ones block the merge, any fixes and
