@@ -41,6 +41,11 @@ configuration in the repository (`.github/workflows/`, `.circleci/`, a
 `Jenkinsfile`, and so on). Run every other preflight check, including any you
 cannot tie to a passed check.
 
+A skip replaces only verification. If the repository says to run the preflight
+even on a verified commit, run it. If the preflight also prepares the checkout,
+for example by installing dependencies or generating code, run at least those
+steps, or all of it when they cannot run on their own.
+
 Tell the user in one line what you skipped and what covers the commit. After
 running a preflight, re-check `git status --short` and attribute any newly
 generated files.
