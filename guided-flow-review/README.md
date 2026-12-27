@@ -33,7 +33,7 @@ goes.
 9. Closes with a summary and hands the TODO over: address items one by one
    (as focused, verified commits), share it with the team, or turn items into
    tickets. Fixing is opt-in.
-10. When `tangleguard` is installed, checks each refactoring fix, and the whole
+10. When [`tangleguard`](https://tangleguard.com/docs/apps/cli) is installed, checks each refactoring fix, and the whole
     change at close, for new dependency cycles and architectural rule violations
     ([details](references/tangleguard.md)).
 
@@ -124,5 +124,5 @@ npx skills add xpepper/pr-review-agent-skill/guided-flow-review
 - [`gh`](https://cli.github.com/) when reviewing a GitHub pull request
 - The repository's documented formatter, tests, linter, and completion command
   when accepted findings are fixed
-- Optionally, `tangleguard` for the dependency check; without it the check is
+- Optionally, [`tangleguard`](https://tangleguard.com/docs/apps/cli) for the dependency check; without it the check is
   skipped
